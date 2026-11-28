@@ -21,6 +21,7 @@ instruction freshness, and dependency vulnerabilities. CodeQL runs separately in
 pushes and pull requests to `main`. Local checks do not test UVCS behavior, package restoration, or
 Unity runtime behavior.
 
-For security concerns, see [SECURITY.md](SECURITY.md). Private vulnerability reporting is not
-currently enabled; contact the maintainer privately through GitHub to arrange a secure channel
-without sharing sensitive details first.
+For security concerns, follow [SECURITY.md](SECURITY.md) for the current private contact route. Do
+not include technical details, credentials, private project files, or other sensitive information in
+a public issue. If the private contact route is unavailable, use only the contact-channel request
+fallback described there.
