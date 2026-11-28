@@ -138,8 +138,8 @@ Run these commands from the exact project workspace root. Review the reported pa
 inventory; the ignore file text alone does not prove the actual state.
 
 ```sh
-cm status --noheader --private --short
-cm status --noheader --ignored --cutignored --short
+cm status --noheader --private
+cm status --noheader --ignored --cutignored
 ```
 
 In an existing workspace, an ignore rule does not remove already tracked files. Only after
@@ -204,6 +204,15 @@ There is no runtime application or deployment. The canonical artifact is `SKILL.
 reviewed through pull requests and the maintainer handles any requested tagged skill release. See
 [contributing](CONTRIBUTING.md), [security](SECURITY.md), the [code of conduct](CODE_OF_CONDUCT.md),
 and [changelog](CHANGELOG.md).
+
+## Versioning
+
+The skill is distributed from the repository's default branch; this private `package.json` is for
+development tooling, and no npm package is published. If skill tags are created, use
+`vMAJOR.MINOR.PATCH`: increment **MAJOR** for incompatible changes to scope, triggers, safety
+invariants, or default workflow; **MINOR** for additive non-breaking guidance; and **PATCH** for
+factual or clarity corrections that do not change existing behavior. The tooling package version is
+not the skill release version.
 
 ## License
 
