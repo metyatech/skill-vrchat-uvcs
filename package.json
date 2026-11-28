@@ -1,0 +1,41 @@
+{
+  "name": "skill-vrchat-uvcs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Quality checks for the VRChat UVCS Agent Skill",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:md": "markdownlint-cli2 README.md SKILL.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md SECURITY.md .github/PULL_REQUEST_TEMPLATE.md",
+    "validate:skill": "node scripts/validate-skill.mjs",
+    "test": "node --test",
+    "compose:check": "compose-agentsmd check --root .",
+    "verify": "npm run format:check && npm run lint:md && npm run validate:skill && npm test && npm run compose:check && npm audit",
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "lint-staged": "17.6.3",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.1",
+    "simple-git-hooks": "2.14.0",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "katex": "0.18.2"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "lint-staged": {
+    "*.md": [
+      "prettier --write",
+      "markdownlint-cli2"
+    ],
+    "*.{json,yml,yaml,mjs}": [
+      "prettier --write"
+    ]
+  }
+}
