@@ -14,6 +14,13 @@ npm ci
 npm run verify
 ```
 
-The verification command checks formatting, Markdown, frontmatter shape, contract tests, and
-generated instruction freshness. It does not test UVCS behavior, package restoration, or Unity
-runtime behavior.
+`npm ci` installs the staged-file-only pre-commit hook where Git permits. If a shared or read-only
+worktree prevents hook installation, run the full `npm run verify` manually before each commit. The
+verification command checks formatting, Markdown, frontmatter shape, contract tests, composed
+instruction freshness, and dependency vulnerabilities. CodeQL runs separately in GitHub Actions on
+pushes and pull requests to `main`. Local checks do not test UVCS behavior, package restoration, or
+Unity runtime behavior.
+
+For security concerns, see [SECURITY.md](SECURITY.md). Private vulnerability reporting is not
+currently enabled; contact the maintainer privately through GitHub to arrange a secure channel
+without sharing sensitive details first.

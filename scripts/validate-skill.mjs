@@ -37,7 +37,7 @@ export function validateSkill(text) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const text = await readFile('SKILL.md', 'utf8');
+  const text = await readFile(new URL('../SKILL.md', import.meta.url), 'utf8');
   const errors = validateSkill(text);
   if (errors.length) {
     console.error(errors.join('\n'));

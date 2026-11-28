@@ -5,6 +5,10 @@ projects managed with Unity VPM through VCC or ALCOM. The skill inventories pack
 local changes before excluding reproducible downloads, and protects project files, Resolver content,
 and local packages.
 
+**Never commit a VRChat SDK package.** If SDK files are locally modified, preserve their bytes and
+stop before check-in until the situation is resolved. Identify SDK packages from package IDs and
+metadata; do not treat every `com.vrchat.*` folder alike. The Resolver is the explicit exception.
+
 ## Install
 
 ```sh
@@ -17,19 +21,60 @@ Unity work or ordinary VRChat content tasks.
 ## Workflow
 
 Before changing a project, identify its exact root and UVCS workspace, repository, and branch.
-Inspect the three manifests, installed package folders, package sources, modifications, ignore
-rules, pending changes, and actual UVCS tracked and ignored sets. Preserve locked package versions
-and required sources. Unknown reproducibility or modification state means keep the local files and
-tracking until investigated.
+Inspect the three manifests, installed package metadata, package sources, local bytes,
+modifications, ignore rules, pending changes, and actual UVCS tracked and ignored sets. Identify SDK
+packages from manifest package IDs and installed package metadata, with the Resolver identified
+separately. Preserve locked package versions and required sources. Unknown modification or
+reproducibility state means keep the local files and tracking until investigated.
+
+For every VRChat SDK package, **never check in its files, even when locally modified**. Modified SDK
+files must remain byte-for-byte on disk; do not overwrite, delete, or revert them, and stop before
+check-in until resolved. If SDK files are already tracked, inspect exact paths, hashes, and pending
+changes. Propose an exact `cm remove <exact-path> --nodisk` only with explicit authorization, then
+verify every local byte and hash. Never rewrite history.
+
+For other packages, always include the complete Resolver tree. Track required non-VPM content and
+custom/local, modified, non-restorable, or otherwise required packages with their metadata. Exclude
+ordinary VPM downloads only when confirmed unmodified and reproducible from manifests and available
+sources. Unknown state means investigate and preserve tracking.
+
+## Decision flow
+
+```mermaid
+flowchart TD
+ A[Explicit VRChat VPM + UVCS request] --> B[Inspect exact project, manifests, package metadata, sources, local bytes, pending/tracked/ignored state]
+ B --> C{VRChat SDK package?}
+ C -- Yes, modified --> D[Preserve local bytes; never check in; stop and report]
+ C -- Yes, tracked --> E[Exact path + hashes + pending review + explicit authorization]
+ E --> F[Only if authorized: remove from VCS with --nodisk; verify local hashes]
+ C -- Yes, untracked and clean --> G[Ignore; never add exception]
+ C -- No --> H{Resolver or required/non-VPM/local/modified/non-restorable?}
+ H -- Yes --> I[Track with corresponding metadata]
+ H -- Unknown --> J[Preserve files/tracking; investigate]
+ H -- No, ordinary reproducible VPM --> K[Exclude]
+ F --> L[Project-local ignore rules + actual UVCS status verification]
+ G --> L
+ I --> L
+ J --> L
+ K --> L
+ L --> M{Fresh workspace?}
+ M -- Yes --> N[Verify ignore rules before any automatic initial check-in]
+ M -- No --> O[Review exact already-tracked exclusions and pending changes]
+ N --> P{Authorized and all local bytes preserved?}
+ O --> P
+ P -- No --> Q[No check-in; correct or report]
+ P -- Yes --> R[Scoped check-in only; verify changeset and local files]
+```
 
 Use a root-level, project-local `ignore.conf`. Preserve existing rules and project exceptions. Never
 edit global UVCS configuration. For a fresh workspace, verify ignore rules before any client flow
 that automatically performs an initial check-in. If this order cannot be verified, do not use that
 flow.
 
-The following broad VPM block is safe **only after inventory and explicit exceptions**. It excludes
-downloaded packages, so add exceptions for the Resolver, every package that must remain tracked, and
-any other required file under `Packages`:
+The following broad VPM block is safe **only after inventory and explicit non-SDK exceptions**. It
+excludes downloaded packages. The Resolver and other required non-SDK package content need explicit
+exceptions. **Never add a VRChat SDK package as an exception, even when locally modified.** If an
+SDK package is modified, preserve it locally and stop before check-in.
 
 ```text
 /Packages/**
@@ -40,17 +85,19 @@ any other required file under `Packages`:
 !/Packages/com.vrchat.core.vpm-resolver/**
 ```
 
-For each additional package to keep, add both its directory and descendant exceptions after the
-broad block. For example:
+For each additional non-SDK package that must remain tracked, add both its directory and descendant
+exceptions after the broad block. For example:
 
 ```text
 !/Packages/com.example.local-tool
 !/Packages/com.example.local-tool/**
 ```
 
-Add equivalent exceptions for required individual files under `Packages`. A directory exception
-alone may not include its contents. If the inventory is incomplete, use narrow exclusions for
-individually confirmed restorable packages instead of the broad block.
+Add equivalent exceptions for required individual non-SDK files under `Packages`. A directory
+exception alone may not include its contents. Metadata belonging to excluded packages stays excluded
+with those packages; metadata for included content remains included. If the inventory is incomplete,
+use narrow exclusions for individually confirmed restorable non-SDK packages instead of the broad
+block.
 
 Common generated root paths can be excluded explicitly. Adapt these to the actual project and
 existing rules:
@@ -70,9 +117,11 @@ existing rules:
 /*.suo
 ```
 
-Do not use a global `*.meta` rule. Track `Assets` and its metadata, `ProjectSettings`,
-`ignore.conf`, the three manifests, the full nested Resolver directory, and local or modified
-packages with their metadata.
+Do not use a blanket `*.meta` rule. Include `Assets` and its associated metadata, `ProjectSettings`,
+`ignore.conf`, the three manifests, the complete nested Resolver directory and its metadata, and
+metadata belonging to other included content. Metadata inside intentionally excluded packages stays
+excluded with those packages. Never check in VRChat SDK files; preserve modified SDK bytes and stop
+before check-in.
 
 ## Review UVCS state
 
@@ -99,10 +148,19 @@ revisions.
 
 ## Templates
 
-ALCOM or VCC templates should carry the same root `ignore.conf` policy and a Resolver dependency
-compatible with the selected Unity and VPM versions. Check that the tool recognizes the template,
-then inspect a separately generated project and its actual UVCS state. Copying template files alone
-does not prove either result.
+Keep VCC and ALCOM template workflows separate. For a VCC user template built from a copied project
+folder, omit `ProjectSettings/ProjectVersion.txt` from the **template source**. This template rule
+does not mean deleting that file from a live project; ordinary project source control still includes
+`ProjectSettings`.
+
+For ALCOM, use its own template editor and export flow; current
+[ALCOM release history](https://github.com/vrc-get/vrc-get/releases) uses the `.alcomtemplate`
+export extension. Do not treat that export as a VCC folder template. In both workflows, preserve a
+Resolver dependency compatible with the selected Unity/VPM version and the project-local ignore
+policy. Verify template recognition and a separately generated project's UVCS state independently.
+
+References: [VCC user templates](https://vcc.docs.vrchat.com/vpm/templates/) and the
+[ALCOM project](https://github.com/vrc-get/vrc-get).
 
 ## Evidence boundaries
 
@@ -126,9 +184,12 @@ Do not infer a restore, runtime result, or remote change from ignore-pattern beh
 
 ## Development
 
-Requires Node.js 24 or newer and npm. Run `npm ci`, then `npm run verify` for formatting, Markdown
-lint, the skill frontmatter contract, automated contract tests, composed-instruction freshness, and
-dependency scanning. The `pre-commit` hook formats and lints staged files only.
+Requires Node.js 24 or newer and npm. `npm ci` installs the staged-file-only pre-commit hook where
+Git permits. If hooks cannot be installed, such as in a shared read-only worktree, run the full
+`npm run verify` manually before every commit. That command checks formatting, Markdown lint, the
+skill frontmatter contract, automated contract tests, composed-instruction freshness, and dependency
+vulnerabilities. CodeQL is a separate GitHub Actions gate on pushes and pull requests to `main`; it
+has no local result from `npm run verify`.
 
 There is no runtime application or deployment. The canonical artifact is `SKILL.md`; changes are
 reviewed through pull requests and the maintainer handles any requested tagged skill release. See

@@ -1,30 +1,51 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { validateSkill } from '../scripts/validate-skill.mjs';
 
-const valid = (extra = '') =>
-  `---\nname: vrchat-uvcs\ndescription: Use for VRChat VPM projects with UVCS.${extra}\n---\n`;
+const valid = (description = 'Use for VRChat VPM projects with UVCS.') =>
+  `---\nname: vrchat-uvcs\ndescription: "${description}"\n---\n`;
 
-test('accepts the skill frontmatter contract', () => {
+function assertRejected(input) {
+  let errors;
+  assert.doesNotThrow(() => {
+    errors = validateSkill(input);
+  });
+  assert.ok(errors.length > 0);
+}
+
+test('accepts the required name, exact frontmatter keys, and valid description', () => {
   assert.deepEqual(validateSkill(valid()), []);
 });
 
-test('rejects extra keys and incorrect skill names', () => {
-  const withExtraKey = valid().replace('\n---\n', '\nextra: true\n---\n');
-  assert.ok(
-    validateSkill(withExtraKey).some((error) => /exactly name and description/.test(error)),
-  );
-  assert.ok(
-    validateSkill(valid().replace('vrchat-uvcs', 'bad-name')).some((error) =>
-      /name must be vrchat-uvcs/.test(error),
-    ),
-  );
+test('accepts a description at the 1024-character limit and rejects 1025', () => {
+  assert.deepEqual(validateSkill(valid('x'.repeat(1024))), []);
+  assertRejected(valid('x'.repeat(1025)));
 });
 
-test('rejects malformed YAML and oversized descriptions', () => {
-  assert.ok(
-    validateSkill('---\nname: [unterminated\n---\n').some((error) => /Invalid YAML/.test(error)),
-  );
-  const oversized = `---\nname: vrchat-uvcs\ndescription: ${'x'.repeat(1025)}\n---\n`;
-  assert.ok(validateSkill(oversized).some((error) => /at most 1024/.test(error)));
+test('rejects empty and non-string descriptions', () => {
+  assertRejected(valid(''));
+  assertRejected('---\nname: vrchat-uvcs\n---\n');
+  assertRejected('---\nname: vrchat-uvcs\ndescription: false\n---\n');
+});
+
+test('rejects missing, unterminated, non-mapping, and malformed frontmatter without throwing', () => {
+  assertRejected('');
+  assertRejected('---\nname: vrchat-uvcs\ndescription: missing closing fence\n');
+  assertRejected('---\n- a sequence is not a mapping\n---\n');
+  assertRejected('---\nname: vrchat-uvcs\ndescription: [unterminated\n---\n');
+});
+
+test('rejects duplicate keys, extra keys, and an incorrect skill name', () => {
+  assertRejected('---\nname: vrchat-uvcs\nname: duplicate\ndescription: valid\n---\n');
+  assertRejected(`${valid().replace('\n---\n', '\nextra: true\n---\n')}`);
+  assertRejected(valid().replace('name: vrchat-uvcs', 'name: another-skill'));
+});
+
+test('CLI resolves SKILL.md relative to its module, independent of the caller working directory', () => {
+  const script = fileURLToPath(new URL('../scripts/validate-skill.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [script], { cwd: tmpdir(), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
 });
