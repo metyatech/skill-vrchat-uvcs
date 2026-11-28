@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { tmpdir } from 'node:os';
@@ -48,4 +49,25 @@ test('CLI resolves SKILL.md relative to its module, independent of the caller wo
   const script = fileURLToPath(new URL('../scripts/validate-skill.mjs', import.meta.url));
   const result = spawnSync(process.execPath, [script], { cwd: tmpdir(), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('README broad Packages ignore block includes manifests and Resolver, never SDK exceptions', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const block = readme.match(/```text\r?\n(\/Packages\/\*\*[\s\S]*?)\r?\n```/)?.[1];
+  assert.ok(block, 'broad Packages ignore example must be present');
+
+  const patterns = [
+    '/Packages/**',
+    '!/Packages/vpm-manifest.json',
+    '!/Packages/manifest.json',
+    '!/Packages/packages-lock.json',
+    '!/Packages/com.vrchat.core.vpm-resolver',
+    '!/Packages/com.vrchat.core.vpm-resolver/**',
+  ];
+  const lines = block.split(/\r?\n/);
+  for (const pattern of patterns) assert.ok(lines.includes(pattern), `missing ${pattern}`);
+
+  for (const sdkId of ['com.vrchat.base', 'com.vrchat.worlds', 'com.vrchat.avatars']) {
+    assert.ok(!lines.some((line) => line.startsWith(`!/Packages/${sdkId}`)));
+  }
 });

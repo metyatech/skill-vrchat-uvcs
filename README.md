@@ -6,8 +6,12 @@ local changes before excluding reproducible downloads, and protects project file
 and local packages.
 
 **Never commit a VRChat SDK package.** If SDK files are locally modified, preserve their bytes and
-stop before check-in until the situation is resolved. Identify SDK packages from package IDs and
-metadata; do not treat every `com.vrchat.*` folder alike. The Resolver is the explicit exception.
+stop before check-in until the situation is resolved. Current SDK IDs are `com.vrchat.base`,
+`com.vrchat.worlds`, and `com.vrchat.avatars`; Resolver ID `com.vrchat.core.vpm-resolver` is not an
+SDK package. Compare package name, source/repository, and author/publisher metadata with the
+[official VRChat package listing](https://vcc.docs.vrchat.com/vpm/packages/). Do not infer SDK
+identity from the `com.vrchat.*` prefix alone. For unfamiliar IDs or ambiguous metadata, preserve
+and investigate rather than guess.
 
 ## Install
 
@@ -23,9 +27,10 @@ Unity work or ordinary VRChat content tasks.
 Before changing a project, identify its exact root and UVCS workspace, repository, and branch.
 Inspect the three manifests, installed package metadata, package sources, local bytes,
 modifications, ignore rules, pending changes, and actual UVCS tracked and ignored sets. Identify SDK
-packages from manifest package IDs and installed package metadata, with the Resolver identified
-separately. Preserve locked package versions and required sources. Unknown modification or
-reproducibility state means keep the local files and tracking until investigated.
+packages using the current official listing, package IDs, source/repository, and author/publisher
+metadata. Do not infer SDK identity from the `com.vrchat.*` prefix alone. Investigate unfamiliar IDs
+or ambiguous metadata and preserve files and tracking until resolved. Preserve locked versions and
+required sources.
 
 For every VRChat SDK package, **never check in its files, even when locally modified**. Modified SDK
 files must remain byte-for-byte on disk; do not overwrite, delete, or revert them, and stop before
@@ -42,15 +47,15 @@ sources. Unknown state means investigate and preserve tracking.
 
 ```mermaid
 flowchart TD
- A[Explicit VRChat VPM + UVCS request] --> B[Inspect exact project, manifests, package metadata, sources, local bytes, pending/tracked/ignored state]
- B --> C{VRChat SDK package?}
- C -- Yes, modified --> D[Preserve local bytes; never check in; stop and report]
- C -- Yes, tracked --> E[Exact path + hashes + pending review + explicit authorization]
+ A[Explicit VRChat VPM + UVCS request] --> B[Inspect project, manifests, package metadata, sources, local bytes, tracked and ignored state]
+ B --> C{Official VRChat SDK package?}
+ C -- Yes, modified --> D[Preserve bytes; never check in; stop and report]
+ C -- Yes, unmodified and tracked --> E[Inspect exact paths, hashes, pending changes; require explicit authorization]
  E --> F[Only if authorized: remove from VCS with --nodisk; verify local hashes]
- C -- Yes, untracked and clean --> G[Ignore; never add exception]
+ C -- Yes, unmodified and untracked --> G[Ignore; never add exception]
  C -- No --> H{Resolver or required/non-VPM/local/modified/non-restorable?}
- H -- Yes --> I[Track with corresponding metadata]
- H -- Unknown --> J[Preserve files/tracking; investigate]
+ H -- Yes --> I[Track with associated metadata]
+ H -- Unknown --> J[Preserve files and tracking; investigate]
  H -- No, ordinary reproducible VPM --> K[Exclude]
  F --> L[Project-local ignore rules + actual UVCS status verification]
  G --> L
@@ -58,9 +63,9 @@ flowchart TD
  J --> L
  K --> L
  L --> M{Fresh workspace?}
- M -- Yes --> N[Verify ignore rules before any automatic initial check-in]
- M -- No --> O[Review exact already-tracked exclusions and pending changes]
- N --> P{Authorized and all local bytes preserved?}
+ M -- Yes --> N[Verify ignore rules before automatic initial check-in]
+ M -- No --> O[Review exact tracked exclusions and pending changes]
+ N --> P{Authorized and local bytes preserved?}
  O --> P
  P -- No --> Q[No check-in; correct or report]
  P -- Yes --> R[Scoped check-in only; verify changeset and local files]
@@ -78,12 +83,16 @@ SDK package is modified, preserve it locally and stop before check-in.
 
 ```text
 /Packages/**
+!/Packages/vpm-manifest.json
 !/Packages/manifest.json
 !/Packages/packages-lock.json
-!/Packages/vpm-manifest.json
 !/Packages/com.vrchat.core.vpm-resolver
 !/Packages/com.vrchat.core.vpm-resolver/**
 ```
+
+Unity's documented pattern hierarchy gives exact absolute-path matches and the most specific
+absolute-path directory-structure rules priority over broad wildcard matches. These exceptions
+reflect that documented precedence; no local UVCS fixture was run to verify actual matching here.
 
 For each additional non-SDK package that must remain tracked, add both its directory and descendant
 exceptions after the broad block. For example:

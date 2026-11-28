@@ -17,14 +17,17 @@ VCC or ALCOM and stored in UVCS.
    package metadata, package sources, local bytes and modifications, ignore rules, pending changes,
    and actual tracked and ignored paths. Preserve locked versions and required sources. Do not
    update unrelated packages or expose credentials.
-2. Identify VRChat SDK packages from package IDs and package metadata in the manifests and installed
-   package metadata. Do not classify every `com.vrchat.*` package as SDK. Treat
-   `com.vrchat.core.vpm-resolver` as the explicit Resolver exception. **Never commit a VRChat SDK
-   package, including locally modified SDK files.** If SDK files are modified, preserve every local
-   byte, do not overwrite, delete, or revert them, and stop before any check-in until resolved. If
-   SDK files are already tracked, inspect exact paths, hashes, and pending changes. Propose exact
-   `cm remove <exact-path> --nodisk` operations only with explicit authorization, then verify every
-   local file and hash remains. Never rewrite history.
+2. Compare the package `name`/ID, source or repository, and author/publisher metadata with the
+   [current official VRChat package listing](https://vcc.docs.vrchat.com/vpm/packages/) to identify
+   SDK packages. Current SDK IDs are `com.vrchat.base`, `com.vrchat.worlds`, and
+   `com.vrchat.avatars`. The Resolver ID `com.vrchat.core.vpm-resolver` is not an SDK package. Do
+   not infer SDK identity from the `com.vrchat.*` prefix alone. For unfamiliar or changed IDs or
+   ambiguous metadata, preserve files and tracking and investigate; do not guess. **Never commit a
+   VRChat SDK package, including locally modified SDK files.** If SDK files are modified, preserve
+   every local byte, do not overwrite, delete, or revert them, and stop before any check-in until
+   resolved. If SDK files are already tracked, inspect exact paths, hashes, and pending changes.
+   Propose exact `cm remove <exact-path> --nodisk` operations only with explicit authorization, then
+   verify every local file and hash remains. Never rewrite history.
 3. Classify each non-SDK package. Always track the complete Resolver tree, required non-VPM content,
    and custom/local, modified, non-restorable, or otherwise required packages with their associated
    metadata. Exclude ordinary VPM downloads only when confirmed unmodified and reproducible from
