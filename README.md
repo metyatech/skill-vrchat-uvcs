@@ -191,28 +191,19 @@ Do not infer a restore, runtime result, or remote change from ignore-pattern beh
 - [Unity Version Control ignore files](https://docs.unity.com/unity-version-control/ignore-files)
 - [UVCS filter pattern syntax](https://docs.unity.com/en-us/unity-version-control/config-files/filter-pattern)
 
-## Development
+## Maintenance
 
-Requires Node.js 24 or newer and npm. `npm ci` installs the staged-file-only pre-commit hook where
-Git permits. If hooks cannot be installed, such as in a shared read-only worktree, run the full
-`npm run verify` manually before every commit. That command checks formatting, Markdown lint, the
-skill frontmatter contract, automated contract tests, composed-instruction freshness, and dependency
-vulnerabilities. CodeQL is a separate GitHub Actions gate on pushes and pull requests to `main`; it
-has no local result from `npm run verify`.
-
-There is no runtime application or deployment. The canonical artifact is `SKILL.md`; changes are
-reviewed through pull requests and the maintainer handles any requested tagged skill release. See
-[contributing](CONTRIBUTING.md), [security](SECURITY.md), the [code of conduct](CODE_OF_CONDUCT.md),
-and [changelog](CHANGELOG.md).
+Keep `SKILL.md` and the examples above consistent with current official documentation.
+Validate changes with the existing Agent Skills validator and composed-instruction freshness
+check. Local document checks do not establish UVCS behavior, package restoration, or Unity
+runtime behavior.
 
 ## Versioning
 
-The skill is distributed from the repository's default branch; this private `package.json` is for
-development tooling, and no npm package is published. If skill tags are created, use
+The skill is distributed from the repository's default branch. If skill tags are created, use
 `vMAJOR.MINOR.PATCH`: increment **MAJOR** for incompatible changes to scope, triggers, safety
 invariants, or default workflow; **MINOR** for additive non-breaking guidance; and **PATCH** for
-factual or clarity corrections that do not change existing behavior. The tooling package version is
-not the skill release version.
+factual or clarity corrections that do not change existing behavior.
 
 ## License
 
