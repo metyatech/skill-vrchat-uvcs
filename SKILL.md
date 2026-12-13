@@ -58,12 +58,16 @@ VCC or ALCOM and stored in UVCS.
 7. For routine scoped pending-change review and cleanup, classify known reproducible platform-switch
    and build-related changes under `Assets` and `ProjectSettings` by exact diff against the tracked
    baseline, not filename alone. Reuse a documented pattern only while its installed versions and
-   context still apply. Keep `Assets` and `ProjectSettings` tracked; follow the [README's UVCS review
-   patterns](README.md#review-uvcs-state) for mixed or unknown diffs and authorized discard gates.
-   Check in only scoped, authorized changes after verifying local bytes are preserved and no VRChat
-   SDK files are included. Include confirmed durable SDK-required project-setting changes when in
-   scope and authorized; leave unrelated changes untouched. Aim for a clean workspace without broad
-   check-ins. Verify the resulting changeset and local files. Report
+   context still apply. The user's approval of a documented pattern is standing authorization to
+   apply its stated disposition to future exact matches in their in-scope VRChat projects during
+   requested scoped cleanup; do not ask for per-instance approval. If no standing approval applies,
+   obtain explicit authorization. Standing approval does not cover mixed or unknown differences,
+   broader scope, or new patterns; preserve those for review. Keep `Assets` and `ProjectSettings`
+   tracked. Follow the README's pending-change patterns at
+   [this subsection](README.md#routine-unity-generated-pending-changes) for exact limits and
+   per-operation safeguards. Check in only scoped, authorized changes after verifying local bytes
+   are preserved and no VRChat SDK files are included. Leave unrelated changes untouched. Aim for
+   a clean workspace without broad check-ins. Verify the resulting changeset and local files. Report
    ignore-fixture verification, package restore testing, and Unity runtime verification separately.
    Claim a restore only when directly observed.
 8. If the Resolver is absent, install a supported version through the in-scope VPM/VCC/ALCOM
