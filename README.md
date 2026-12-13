@@ -19,8 +19,9 @@ and investigate rather than guess.
 npx skills add metyatech/skill-vrchat-uvcs --yes --global
 ```
 
-The skill applies to VRChat VPM projects managed with VCC or ALCOM. It does not apply to unrelated
-Unity work or ordinary VRChat content tasks.
+The skill applies to VRChat VPM projects managed with VCC or ALCOM, including routine scoped
+cleanup of UVCS pending changes. It does not apply to unrelated Unity work or ordinary VRChat
+content tasks.
 
 ## Workflow
 
@@ -171,6 +172,38 @@ afterward. Never run a broad remove or check-in command. Check in only scoped, a
 including confirmed legitimate automatic project-setting changes when in scope and authorized.
 Leave unrelated pending changes untouched. Verify the remote changeset and local bytes.
 Do not rewrite history to remove earlier package revisions.
+
+### Routine Unity-generated pending changes
+
+Keep `Assets` and `ProjectSettings` tracked. During routine scoped review and cleanup, compare each
+pending platform-switch or build-related diff with the tracked baseline and classify by exact
+changed fields and values, never by filename alone. Reuse a pattern below, rather than
+re-investigating its cause, only when its SDK/Unity versions and project context still apply. These
+are known patterns, not proof that another diff is safe. Mixed or unknown changes stay untouched
+until they are separated and verified.
+
+- **`ProjectSettings/AudioManager.asset`:** discard only when the entire diff is the SDK platform
+  switch of virtual/real voice counts: PC `64/32` to mobile `32/24`, or the reverse. For SDK
+  3.10.7, `EnvConfig.cs` `SetAudioSettings` sets `32/24` for Android/iOS and `64/32` otherwise.
+  Preserve any other AudioManager change.
+- **`ProjectSettings/QualitySettings.asset`:** discard only when the entire diff changes
+  `m_CurrentQuality` between values already configured as the relevant platform defaults. For
+  example, `2` to `3` matches existing `Standalone: 2` and `Android: 3`. Preserve quality
+  definitions and all per-platform defaults.
+- **`ProjectSettings/ProjectSettings.asset`:** retain confirmed durable SDK-required per-platform
+  changes, such as Graphics Jobs enabled for mobile, when authorized. In SDK 3.10.7,
+  `EnvConfig.cs` `SetPlayerSettings` enables Graphics Jobs unless `VRC_DISABLE_GRAPHICS_JOBS` is set.
+  Review the exact fields and values; neither discard nor check in this file wholesale.
+- **Scene files:** discard only a confirmed reproducible FaceTra editor-preview mesh/weights diff
+  together with SDK-generated `animationHashSet`/`fallbackStatus` differences, when there are no
+  intentional overrides or other edits. Preserve actual avatar and scene settings, including
+  blueprint and conversion configuration. A matching filename or generated field by itself is not
+  sufficient.
+
+Before an authorized discard, get explicit authorization, close the relevant Unity project, and
+confirm the exact paths and that the reviewed diff has not changed. Discard only that scope, then
+verify the resulting UVCS state. Do not broadly discard these files or add ignore exceptions for
+them. Do not create or use an automatic cleanup tool for these patterns.
 
 ## Templates
 

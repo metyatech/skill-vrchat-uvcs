@@ -1,10 +1,10 @@
 ---
 name: vrchat-uvcs
 description:
-  Use when setting up, reviewing, or migrating Unity Version Control (UVCS, Plastic SCM) for a
-  VRChat avatar or world Unity VPM project managed with VCC or ALCOM, including project ignore
-  rules, source-control readiness, and templates. Do not use for unrelated Unity work or ordinary
-  VRChat content tasks.
+  Use when setting up, reviewing, or migrating Unity Version Control (UVCS, Plastic SCM), or
+  cleaning scoped UVCS pending changes, for a VRChat avatar or world Unity VPM project managed
+  with VCC or ALCOM, including project ignore rules, source-control readiness, and templates. Do
+  not use for unrelated Unity work or ordinary VRChat content tasks.
 ---
 
 # VRChat UVCS project workflow
@@ -55,11 +55,15 @@ VCC or ALCOM and stored in UVCS.
    operation. Compare every hash and inspect local files, pending changes, and actual
    tracked/ignored sets afterward. Never remove unknown or private packages or unrelated pending
    changes.
-7. Check in only scoped, authorized changes after verifying all local bytes are preserved and no
-   VRChat SDK files are included. Include confirmed legitimate automatic project-setting changes
-   when in scope and authorized;
-   leave unrelated pending changes untouched. Aim for a clean workspace without broad check-ins.
-   Verify the resulting changeset and local files. Report
+7. For routine scoped pending-change review and cleanup, classify known reproducible platform-switch
+   and build-related changes under `Assets` and `ProjectSettings` by exact diff against the tracked
+   baseline, not filename alone. Reuse a documented pattern only while its installed versions and
+   context still apply. Keep `Assets` and `ProjectSettings` tracked; follow the [README's UVCS review
+   patterns](README.md#review-uvcs-state) for mixed or unknown diffs and authorized discard gates.
+   Check in only scoped, authorized changes after verifying local bytes are preserved and no VRChat
+   SDK files are included. Include confirmed durable SDK-required project-setting changes when in
+   scope and authorized; leave unrelated changes untouched. Aim for a clean workspace without broad
+   check-ins. Verify the resulting changeset and local files. Report
    ignore-fixture verification, package restore testing, and Unity runtime verification separately.
    Claim a restore only when directly observed.
 8. If the Resolver is absent, install a supported version through the in-scope VPM/VCC/ALCOM
