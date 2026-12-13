@@ -29,12 +29,19 @@ VCC or ALCOM and stored in UVCS.
    Propose exact `cm remove <exact-path> --nodisk` operations only with explicit authorization, then
    verify every local file and hash remains. Never rewrite history.
 3. Classify each non-SDK package. Always track the complete Resolver tree, required non-VPM content,
-   and custom/local, modified, non-restorable, or otherwise required packages with their associated
-   metadata. Exclude ordinary VPM downloads only when confirmed unmodified and reproducible from
-   manifests and available sources. Unknown modification or reproducibility state means preserve
-   files and tracking and investigate; never auto-untrack it.
-4. Use a project-local root `ignore.conf`. Merge existing rules and exceptions; never replace global
-   UVCS configuration. Track `Assets` and its associated metadata, `ProjectSettings`, `ignore.conf`,
+   and custom/local, meaningfully modified, non-restorable, or otherwise required packages with their
+   associated metadata. Do not treat differences from official distributions as intentional
+   modifications. Identify differences caused by Unity serialization, SDK repair, or generated
+   tool settings. Exclude VPM downloads only when reproducible from manifests, sources, and
+   retained settings. Preserve files and tracking if cause or reproducibility is unknown.
+   Exclude generated temporary packages, including VRCFury Temp, by default. Migrate any required
+   legacy settings to the current supported location, preserving content and references, before
+   removing the exception. Local migration alone does not prove fresh-workspace restoration.
+4. Use a project-local root `ignore.conf`. Exclude the entire Packages tree by default with explicit
+   inclusions for manifests, Resolver, and required content, rather than per-package exclusions.
+   Inventory existing content first; preserve unknown content and required exceptions. Merge
+   existing rules; never replace global UVCS configuration. Track `Assets` and its associated metadata,
+   `ProjectSettings`, `ignore.conf`,
    all three manifests, and every Resolver file and its metadata. Track metadata for other included
    content. Metadata inside intentionally excluded packages stays excluded with those packages.
    Never use a blanket `*.meta` exclusion. Exclude generated caches and outputs such as `Library`,
@@ -49,7 +56,10 @@ VCC or ALCOM and stored in UVCS.
    tracked/ignored sets afterward. Never remove unknown or private packages or unrelated pending
    changes.
 7. Check in only scoped, authorized changes after verifying all local bytes are preserved and no
-   VRChat SDK files are included. Verify the resulting changeset and local files. Report
+   VRChat SDK files are included. Include confirmed legitimate automatic project-setting changes
+   when in scope and authorized;
+   leave unrelated pending changes untouched. Aim for a clean workspace without broad check-ins.
+   Verify the resulting changeset and local files. Report
    ignore-fixture verification, package restore testing, and Unity runtime verification separately.
    Claim a restore only when directly observed.
 8. If the Resolver is absent, install a supported version through the in-scope VPM/VCC/ALCOM
@@ -58,8 +68,10 @@ VCC or ALCOM and stored in UVCS.
 9. Keep template workflows distinct. For a VCC folder template copied from an existing project, omit
    `ProjectSettings/ProjectVersion.txt` from the template source only; this does not change ordinary
    live-project source control. For ALCOM, use its own template editor and export flow. Preserve a
-   compatible Resolver dependency and project-local ignore policy, then verify template recognition
-   and a generated project separately.
+   compatible Resolver dependency and project-local ignore policy. Include known required exceptions
+   even when the packages are absent. In avatar and world templates, include the directories and
+   descendants of `dev.hai-vr.facetra-shape-creator`, `dev.hai-vr.facetra-shape-creator.vrc`, and
+   `dev.hai-vr.haimeshlib`. Verify template recognition and a generated project separately.
 
 Use the official [VRChat source-control guidance](https://vcc.docs.vrchat.com/vpm/source-control/),
 [VPM resolver documentation](https://vcc.docs.vrchat.com/vpm/resolver/),

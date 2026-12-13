@@ -39,9 +39,16 @@ changes. Propose an exact `cm remove <exact-path> --nodisk` only with explicit a
 verify every local byte and hash. Never rewrite history.
 
 For other packages, always include the complete Resolver tree. Track required non-VPM content and
-custom/local, modified, non-restorable, or otherwise required packages with their metadata. Exclude
-ordinary VPM downloads only when confirmed unmodified and reproducible from manifests and available
-sources. Unknown state means investigate and preserve tracking.
+custom/local, meaningfully modified, non-restorable, or otherwise required packages with their
+metadata. Differences from official archives are not necessarily intentional changes. Identify
+Unity serialization, SDK repairs, and generated tool settings; exclude VPM downloads only when
+reproducible from manifests, sources, and retained settings. Preserve files and tracking if cause
+or reproducibility is unknown.
+
+Exclude generated temporary packages such as `Packages/com.vrcfury.temp` by default. Migrate
+required legacy settings (for example XR settings) to the current supported location, preserving
+content and references before removing the exception. Local migration alone does not prove
+fresh-workspace restoration.
 
 ## Decision flow
 
@@ -53,10 +60,10 @@ flowchart TD
  C -- Yes, unmodified and tracked --> E[Inspect exact paths, hashes, pending changes; require explicit authorization]
  E --> F[Only if authorized: remove from VCS with --nodisk; verify local hashes]
  C -- Yes, unmodified and untracked --> G[Ignore; never add exception]
- C -- No --> H{Resolver or required/non-VPM/local/modified/non-restorable?}
+ C -- No --> H{Resolver or required/non-VPM/local/meaningfully modified/non-restorable?}
  H -- Yes --> I[Track with associated metadata]
  H -- Unknown --> J[Preserve files and tracking; investigate]
- H -- No, ordinary reproducible VPM --> K[Exclude]
+ H -- No, reproducible download or generated temporary package --> K[Exclude]
  F --> L[Project-local ignore rules + actual UVCS status verification]
  G --> L
  I --> L
@@ -76,9 +83,10 @@ edit global UVCS configuration. For a fresh workspace, verify ignore rules befor
 that automatically performs an initial check-in. If this order cannot be verified, do not use that
 flow.
 
-The following broad VPM block is safe **only after inventory and explicit non-SDK exceptions**. It
-excludes downloaded packages. The Resolver and other required non-SDK package content need explicit
-exceptions. **Never add a VRChat SDK package as an exception, even when locally modified.** If an
+Prefer a broad Packages exclusion with explicit inclusions over per-package download exclusions.
+The following block is safe **only after inventory and explicit non-SDK exceptions**. It
+excludes downloaded packages and generated temporary packages. The Resolver and other required
+non-SDK package content need explicit exceptions. **Never add a VRChat SDK package as an exception, even when locally modified.** If an
 SDK package is modified, preserve it locally and stop before check-in.
 
 ```text
@@ -88,7 +96,16 @@ SDK package is modified, preserve it locally and stop before check-in.
 !/Packages/packages-lock.json
 !/Packages/com.vrchat.core.vpm-resolver
 !/Packages/com.vrchat.core.vpm-resolver/**
+!/Packages/dev.hai-vr.facetra-shape-creator
+!/Packages/dev.hai-vr.facetra-shape-creator/**
+!/Packages/dev.hai-vr.facetra-shape-creator.vrc
+!/Packages/dev.hai-vr.facetra-shape-creator.vrc/**
+!/Packages/dev.hai-vr.haimeshlib
+!/Packages/dev.hai-vr.haimeshlib/**
 ```
+
+The three FaceTra exceptions preserve known local non-VPM packages and their metadata. They
+remain harmless when the packages are absent.
 
 Unity's documented pattern hierarchy gives exact absolute-path matches and the most specific
 absolute-path directory-structure rules priority over broad wildcard matches. These exceptions
@@ -104,9 +121,8 @@ exceptions after the broad block. For example:
 
 Add equivalent exceptions for required individual non-SDK files under `Packages`. A directory
 exception alone may not include its contents. Metadata belonging to excluded packages stays excluded
-with those packages; metadata for included content remains included. If the inventory is incomplete,
-use narrow exclusions for individually confirmed restorable non-SDK packages instead of the broad
-block.
+with those packages; metadata for included content remains included. If the inventory is
+incomplete, preserve existing tracking and resolve unknown content before applying the broad block.
 
 Common generated root paths can be excluded explicitly. Adapt these to the actual project and
 existing rules:
@@ -143,8 +159,8 @@ cm status --noheader --ignored --cutignored
 ```
 
 In an existing workspace, an ignore rule does not remove already tracked files. Only after
-confirming an exact, ordinary, reproducible package path, its clean pending state, and its file
-hashes, use the installed client's documented remove-without-disk-deletion operation:
+confirming an exact, reproducible download or generated package path, its clean pending state,
+and its file hashes, use the installed client's documented remove-without-disk-deletion operation:
 
 ```sh
 cm remove <exact-path> --nodisk
@@ -152,8 +168,9 @@ cm remove <exact-path> --nodisk
 
 Compare hashes and inspect local files, the actual pending change tree, and tracked/ignored sets
 afterward. Never run a broad remove or check-in command. Check in only scoped, authorized paths,
-then verify the remote changeset and local bytes. Do not rewrite history to remove earlier package
-revisions.
+including confirmed legitimate automatic project-setting changes when in scope and authorized.
+Leave unrelated pending changes untouched. Verify the remote changeset and local bytes.
+Do not rewrite history to remove earlier package revisions.
 
 ## Templates
 
@@ -166,7 +183,9 @@ For ALCOM, use its own template editor and export flow; current
 [ALCOM release history](https://github.com/vrc-get/vrc-get/releases) uses the `.alcomtemplate`
 export extension. Do not treat that export as a VCC folder template. In both workflows, preserve a
 Resolver dependency compatible with the selected Unity/VPM version and the project-local ignore
-policy. Verify template recognition and a separately generated project's UVCS state independently.
+policy. Include the three known FaceTra exceptions shown above in avatar and world templates,
+even when those packages are absent. Verify template recognition and a separately generated
+project's UVCS state independently.
 
 References: [VCC user templates](https://vcc.docs.vrchat.com/vpm/templates/) and the
 [ALCOM project](https://github.com/vrc-get/vrc-get).
